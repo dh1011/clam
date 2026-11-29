@@ -1,0 +1,132 @@
+[c+] clam-demo $ pwd
+/home/lee/playground/clam/demo/take/clam-demo
+[c+] clam-demo $ ls
+ 2026   archive  'Meeting Notes 2026-01-05.txt'  'Meeting Notes draft.txt'   projects
+[c+] clam-demo $ git --version
+git version 2.43.0
+[c+] clam-demo $ How do I use find to list files modified in the last seven days, and how does it handle filenames with
+spaces? Just explain, do not run anything.
+
+  Use  -mtime  to search for files modified within the last seven 24-hour periods:
+
+    find . -type f -mtime -7
+
+   find  prints one pathname per line. Spaces in filenames are preserved; they don’t split a
+  pathname when you’re just viewing the output. But if you pipe the results into another command,
+  newline-based splitting can cause problems. Use null delimiters instead:
+
+    find . -type f -mtime -7 -print0
+
+  Then pass them to a tool that supports null-delimited input, for example:
+
+    find . -type f -mtime -7 -print0 | xargs -0 some-command
+
+[c+] clam-demo $ Rename every text file called Meeting Notes followed by a date in this folder and all its subfolders, s
+o that the new name is lowercase with hyphens instead of spaces. Leave every other file alone, never overwrite an existi
+ng file, and show me the plan before you change anything.
+clam: run_command: find . -type f -iname 'Meeting Notes*' -print0 | xargs -0 -r -n1 printf '%s\n'
+
+clam requests run_command in /home/lee/playground/clam/demo/take/clam-demo:
+find . -type f -iname 'Meeting Notes*' -print0 | xargs -0 -r -n1 printf '%s\n'
+Allow this action? [y/N] y
+clam: run_command: for f in './projects/website/Meeting Notes 2026-03-02.txt' './2026/Q1 Planning/Meeting Notes 2026-02-
+12.md' './2026/Q1 Planning/Meeting Notes 2026-02-11.txt' './2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt' './Meeting N
+otes 2026-01-05.txt' './archive/old stuff/Meeting Notes 2025-12-15.txt'; do d=$(dirname "$f"); b=$(basename "$f"); targe
+t="$d/${b/Meeting Notes/meeting-notes}"; target=${target// /-}; if [ -e "$target" ]; then printf 'COLLISION: %s\n' "$tar
+get"; else printf 'AVAILABLE: %s\n' "$target"; fi; done
+
+clam requests run_command in /home/lee/playground/clam/demo/take/clam-demo:
+for f in './projects/website/Meeting Notes 2026-03-02.txt' './2026/Q1 Planning/Meeting Notes 2026-02-12.md' './2026/Q1 P
+lanning/Meeting Notes 2026-02-11.txt' './2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt' './Meeting Notes 2026-01-05.txt
+' './archive/old stuff/Meeting Notes 2025-12-15.txt'; do d=$(dirname "$f"); b=$(basename "$f"); target="$d/${b/Meeting N
+otes/meeting-notes}"; target=${target// /-}; if [ -e "$target" ]; then printf 'COLLISION: %s\n' "$target"; else printf '
+AVAILABLE: %s\n' "$target"; fi; done
+Allow this action? [y/N] y
+clam: run_command: for f in './projects/website/Meeting Notes 2026-03-02.txt' './2026/Q1 Planning/Meeting Notes 2026-02-
+12.md' './2026/Q1 Planning/Meeting Notes 2026-02-11.txt' './2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt' './Meeting N
+otes 2026-01-05.txt' './archive/old stuff/Meeting Notes 2025-12-15.txt'; do d=$(dirname "$f"); b=$(basename "$f"); targe
+t="$d/$(printf '%s' "$b" | tr '[:upper:] ' '[:lower:]-')"; if [ -e "$target" ]; then printf 'COLLISION: %s\n' "$target";
+ else printf 'AVAILABLE: %s\n' "$target"; fi; done
+
+clam requests run_command in /home/lee/playground/clam/demo/take/clam-demo:
+for f in './projects/website/Meeting Notes 2026-03-02.txt' './2026/Q1 Planning/Meeting Notes 2026-02-12.md' './2026/Q1 P
+lanning/Meeting Notes 2026-02-11.txt' './2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt' './Meeting Notes 2026-01-05.txt
+' './archive/old stuff/Meeting Notes 2025-12-15.txt'; do d=$(dirname "$f"); b=$(basename "$f"); target="$d/$(printf '%s'
+ "$b" | tr '[:upper:] ' '[:lower:]-')"; if [ -e "$target" ]; then printf 'COLLISION: %s\n' "$target"; else printf 'AVAIL
+ABLE: %s\n' "$target"; fi; done
+Allow this action? [y/N] y
+
+  Plan: rename only files named  Meeting Notes YYYY-MM-DD  with a  .txt  or  .md  extension,
+  changing the filename to lowercase and replacing its spaces with hyphens. Leave directory names
+  unchanged.
+
+  •  projects/website/Meeting Notes 2026-03-02.txt  →  projects/website/meeting-notes-2026-03-02.
+  txt  — skip: destination already exists; I won’t overwrite it.
+  •  2026/Q1 Planning/Meeting Notes 2026-02-12.md  →  2026/Q1 Planning/meeting-notes-2026-02-12.md
+  •  2026/Q1 Planning/Meeting Notes 2026-02-11.txt  →  2026/Q1 Planning/meeting-notes-2026-02-11.
+  txt
+  •  2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt  →  2026/Q2/Team Sync/meeting-notes-2026-04-20.
+  txt
+  •  Meeting Notes 2026-01-05.txt  →  meeting-notes-2026-01-05.txt
+  •  archive/old stuff/Meeting Notes 2025-12-15.txt  →  archive/old stuff/meeting-notes-2025-12-15.
+  txt
+
+  I’ll leave  Meeting Notes draft.txt  and  Meeting Notes 2025-11-01 copy.txt  alone because they
+  don’t match the date-only naming pattern. Nothing has been changed. Shall I proceed with the
+  five
+  available renames?
+[c+] clam-demo $ Not the markdown file, only the ones ending in txt. Go ahead with those four.
+clam: run_command: set -e rename_one() {   src=$1   dst=$2   if [ -e "$dst" ]; then     printf 'SKIPPED (destination exi
+sts): %s\n' "$dst"     return   fi   mv -n -- "$src" "$dst"   if [ ! -e "$src" ] && [ -e "$dst" ]; then     printf 'RENA
+MED: %s -> %s\n' "$src" "$dst"   else     printf 'NOT RENAMED: %s\n' "$src"   fi } rename_one './2026/Q1 Planning/Meetin
+g Notes 2026-02-11.txt' './2026/Q1 Planning/meeting-notes-2026-02-11.txt' rename_one './2026/Q2/Team Sync/Meeting Notes
+2026-04-20.txt' './2026/Q2/Team Sync/meeting-notes-2026-04-20.txt' rename_one './Meeting Notes 2026-01-05.txt' './meetin
+g-notes-2026-01-05.txt' rename_one './archive/old stuff/Meeting Notes 2025-12-15.txt' './archive/old stuff/meeting-notes
+-2025-12-15.txt'
+
+clam requests run_command in /home/lee/playground/clam/demo/take/clam-demo:
+set -e
+rename_one() {
+  src=$1
+  dst=$2
+  if [ -e "$dst" ]; then
+    printf 'SKIPPED (destination exists): %s\n' "$dst"
+    return
+  fi
+  mv -n -- "$src" "$dst"
+  if [ ! -e "$src" ] && [ -e "$dst" ]; then
+    printf 'RENAMED: %s -> %s\n' "$src" "$dst"
+  else
+    printf 'NOT RENAMED: %s\n' "$src"
+  fi
+}
+rename_one './2026/Q1 Planning/Meeting Notes 2026-02-11.txt' './2026/Q1 Planning/meeting-notes-2026-02-11.txt'
+rename_one './2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt' './2026/Q2/Team Sync/meeting-notes-2026-04-20.txt'
+rename_one './Meeting Notes 2026-01-05.txt' './meeting-notes-2026-01-05.txt'
+rename_one './archive/old stuff/Meeting Notes 2025-12-15.txt' './archive/old stuff/meeting-notes-2025-12-15.txt'
+Allow this action? [y/N] y
+
+  Renamed the four  .txt  files as planned. Left the Markdown file and the existing-destination
+  case unchanged.
+[c+] clam-demo $ find . -type f -name "*eeting*" | sort
+./2026/Q1 Planning/meeting-notes-2026-02-11.txt
+./2026/Q1 Planning/Meeting Notes 2026-02-12.md
+./2026/Q2/Team Meeting Notes 2026-04-21.txt
+./2026/Q2/Team Sync/meeting-notes-2026-04-20.txt
+./archive/Meeting Notes 2025-11-01 copy.txt
+./archive/old stuff/meeting-notes-2025-12-15.txt
+./meeting-notes-2026-01-05.txt
+./Meeting Notes draft.txt
+./projects/website/meeting-notes-2026-03-02.txt
+./projects/website/Meeting Notes 2026-03-02.txt
+[c+] clam-demo $ "$CLAM_DEMO/verify.sh" . | tail -9
+# unrelated, unchanged
+ok       Meeting Notes draft.txt
+ok       2026/Q1 Planning/Meeting Notes 2026-02-12.md
+ok       2026/Q2/Team Meeting Notes 2026-04-21.txt
+ok       archive/Meeting Notes 2025-11-01 copy.txt
+ok       projects/website/README.txt
+ok       archive/old stuff/Invoice 2025-12-15.txt
+ok       12 files, none added or lost
+PASS
+[c+] clam-demo $

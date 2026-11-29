@@ -100,6 +100,7 @@ h2 { font-size: 16px; font-weight: 700; letter-spacing: .04em; margin: 56px 0 10
 #replay:hover { color: var(--term-ink); }
 
 pre.code { margin: 0 0 14px; white-space: pre; overflow-x: auto; }
+.demo-video { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--term); margin: 0 0 14px; }
 pre.code .c { color: var(--dim); }
 
 /* how it works */
@@ -163,6 +164,12 @@ footer { margin-top: 80px; border-top: 1px solid var(--rule); }
     <h2>DESCRIPTION</h2>
     <div class="sec">
       <p>Puts an AI agent one Enter away in Bash, zsh, PowerShell and Vim, without getting in the way of the shell: commands run exactly as they would without clam, and there is no separate chat window or mode to switch into. Requests go to the agent, which can read your project; anything that writes a file or runs a command asks first. Use the built-in agent with any OpenAI-compatible API, or one you already have: Codex, Claude Code, OpenCode, pi, or any command. One static binary for Linux, macOS, Windows and FreeBSD.</p>
+    </div>
+
+    <h2>EXAMPLE</h2>
+    <div class="sec">
+      <video class="demo-video" src="/clam/demo-rename.mp4" controls muted playsinline preload="metadata" width="1112" height="792" aria-label="Terminal recording: normal commands run as usual, the agent explains find without running it, then renames dated notes files after showing a plan, taking a correction and asking for approval"></video>
+      <p class="dim">A real, unedited take, with only the waits for the model shortened. A question about <code>find</code> gets an explanation and nothing runs. Then the agent is asked to rename every <code>Meeting Notes &lt;date&gt;.txt</code> file in a nested folder. It shows a plan first and skips a name that's already taken. The plan also includes a Markdown file, so the user corrects it in plain English. Then the agent asks to run the rename for exactly the right files. <a href="https://github.com/dh1011/clam/blob/main/demo/RUNBOOK.md">Run it yourself</a>.</p>
     </div>
 
     <h2>INSTALL</h2>

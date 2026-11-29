@@ -34,7 +34,7 @@ dist:
 # can proxy to it with the same paths; docs/vercel.json sits at the root.
 VERCEL_PROJECT_ID ?= prj_06MB4C7Svb58oxsFSXWIerzsYV10
 VERCEL_ORG_ID ?= team_0Tu1XobSVZ3i8Ur6OVJQEI8Z
-SITE_FILES := index.html llms.txt logo.svg social.png demo.gif
+SITE_FILES := index.html llms.txt logo.svg social.png demo.gif demo-rename.mp4
 
 site: $(addprefix docs/,$(SITE_FILES)) docs/vercel.json
 	rm -rf site && mkdir -p site/clam

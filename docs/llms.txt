@@ -46,5 +46,6 @@ Then add one line to your shell's startup file: `eval "$(clam init bash)"` in `~
 ## Optional
 
 - [Demo recording](https://duy.run/clam/demo.gif): clam answering a question and adding a `--help` option to a sample project, recorded with VHS.
+- [Rename example](https://duy.run/clam/demo-rename.mp4): clam explaining `find`, then renaming dated notes files after showing a plan, taking a correction and asking for approval.
 
 License: MIT.
