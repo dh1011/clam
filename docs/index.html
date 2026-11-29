@@ -100,7 +100,7 @@ h2 { font-size: 16px; font-weight: 700; letter-spacing: .04em; margin: 56px 0 10
 #replay:hover { color: var(--term-ink); }
 
 pre.code { margin: 0 0 14px; white-space: pre; overflow-x: auto; }
-.demo-video { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--term); margin: 0 0 14px; }
+.termnote { margin: 10px 0 0; font-size: 13px; }
 pre.code .c { color: var(--dim); }
 
 /* how it works */
@@ -133,28 +133,38 @@ footer { margin-top: 80px; border-top: 1px solid var(--rule); }
     <h1>Call an AI agent<br>right from your shell<span class="hot">_</span></h1>
     <p class="lede">Use your LLM or coding agent from the same prompt you run commands in. Ask it something, and it answers right in your terminal. Your commands still run as usual, and nothing changes without a <code>y</code>.</p>
 
-    <div class="term" id="term" role="img" aria-label="Terminal demo: ls runs normally, the agent answers a question about the project, then asks permission before adding a --help option">
-<div data-cmd><span class="ps">[c+] <b>~/weather-cli</b> $</span> ls</div>
-<div>index.js  api.js  package.json</div>
-<div data-cmd><span class="ps">[c+] <b>~/weather-cli</b> $</span> what does this project do?</div>
-<div class="note" data-pause="900">  reading index.js, api.js, package.json…</div>
-<div class="agent">A tiny weather CLI. index.js takes a city (default Lisbon)</div>
-<div class="agent">and prints a one-line forecast fetched from wttr.in.</div>
-<div data-cmd><span class="ps">[c+] <b>~/weather-cli</b> $</span> add a help option to the cli</div>
-<div class="note" data-pause="900">clam requests write_file: index.js</div>
-<div class="add">+ if (city === '--help' || city === '-h') {</div>
-<div class="add">+   console.log('Usage: weather-cli [city]');</div>
-<div class="add">+   process.exit(0);</div>
-<div class="add">+ }</div>
+    <div class="term" id="term" role="img" aria-label="Terminal demo: ls runs normally, the agent explains find without running it, then renames dated notes files after showing a plan, taking a correction and asking for approval">
+<div data-cmd><span class="ps">[c+] <b>~/clam-demo</b> $</span> ls</div>
+<div> 2026   archive   'Meeting Notes 2026-01-05.txt'   'Meeting Notes draft.txt'   projects</div>
+<div data-cmd data-speed="4"><span class="ps">[c+] <b>~/clam-demo</b> $</span> How do I use find to list files modified in the last seven days, and how does it handle filenames with spaces? Just explain, do not run anything.</div>
+<div class="agent" data-pause="900">Use <span class="chip">-mtime</span> for the last seven 24-hour periods:</div>
+<div class="agent">  find . -type f -mtime -7</div>
+<div class="agent">Spaces are kept, but splitting the output on newlines can break.</div>
+<div class="agent">Use null delimiters: find . -type f -mtime -7 -print0 | xargs -0 …</div>
+<div data-cmd data-speed="4"><span class="ps">[c+] <b>~/clam-demo</b> $</span> Rename every text file called Meeting Notes followed by a date in this folder and all its subfolders, so that the new name is lowercase with hyphens instead of spaces. Leave every other file alone, never overwrite an existing file, and show me the plan before you change anything.</div>
+<div class="note" data-pause="900">clam requests run_command: find . -type f -iname 'Meeting Notes*' -print0 | …</div>
 <div class="ask" data-ask>Allow this action? [y/N] y</div>
-<div class="agent" data-pause="700">Added <span class="chip">-h</span> and <span class="chip">--help</span>. They print usage and exit.</div>
-<div data-cmd><span class="ps">[c+] <b>~/weather-cli</b> $</span> git diff --stat</div>
-<div> index.js | 12 <span class="add">++++++++++</span><span class="del">--</span></div>
-<div data-cmd><span class="ps">[c+] <b>~/weather-cli</b> $</span> node index.js --help</div>
-<div>Usage: weather-cli [city]</div>
-<div data-end><span class="ps">[c+] <b>~/weather-cli</b> $</span> <span class="caret"></span></div>
+<div class="agent" data-pause="700">Plan:</div>
+<div class="agent">• Meeting Notes 2026-01-05.txt → meeting-notes-2026-01-05.txt</div>
+<div class="agent">• 2026/Q1 Planning/Meeting Notes 2026-02-11.txt → …/meeting-notes-2026-02-11.txt</div>
+<div class="agent">• 2026/Q1 Planning/Meeting Notes 2026-02-12.md → …/meeting-notes-2026-02-12.md</div>
+<div class="agent">• 2026/Q2/Team Sync/Meeting Notes 2026-04-20.txt → …/meeting-notes-2026-04-20.txt</div>
+<div class="agent">• archive/old stuff/Meeting Notes 2025-12-15.txt → …/meeting-notes-2025-12-15.txt</div>
+<div class="agent">• projects/website/Meeting Notes 2026-03-02.txt: skip, destination already exists</div>
+<div class="agent">Nothing has been changed. Shall I proceed?</div>
+<div data-cmd data-speed="4"><span class="ps">[c+] <b>~/clam-demo</b> $</span> Not the markdown file, only the ones ending in txt. Go ahead with those four.</div>
+<div class="note" data-pause="900">clam requests run_command:</div>
+<div class="add">rename_one './Meeting Notes 2026-01-05.txt' './meeting-notes-2026-01-05.txt'   # mv -n, skips if taken</div>
+<div class="add">rename_one './2026/Q1 Planning/Meeting Notes 2026-02-11.txt' …   (4 files)</div>
+<div class="ask" data-ask>Allow this action? [y/N] y</div>
+<div class="agent" data-pause="700">Renamed the four <span class="chip">.txt</span> files. Left the Markdown file and the existing destination unchanged.</div>
+<div data-cmd><span class="ps">[c+] <b>~/clam-demo</b> $</span> demo/verify.sh . | tail -2</div>
+<div>ok       12 files, none added or lost</div>
+<div class="add">PASS</div>
+<div data-end><span class="ps">[c+] <b>~/clam-demo</b> $</span> <span class="caret"></span></div>
 <button type="button" id="replay" hidden>replay ↻</button>
     </div>
+    <p class="dim termnote">Condensed from a real, unedited take. <a href="/clam/demo-rename.mp4">Watch the recording</a> or <a href="https://github.com/dh1011/clam/blob/main/demo/RUNBOOK.md">run it yourself</a>.</p>
 
     <h2>SYNOPSIS</h2>
     <div class="sec">
@@ -164,12 +174,6 @@ footer { margin-top: 80px; border-top: 1px solid var(--rule); }
     <h2>DESCRIPTION</h2>
     <div class="sec">
       <p>Puts an AI agent one Enter away in Bash, zsh, PowerShell and Vim, without getting in the way of the shell: commands run exactly as they would without clam, and there is no separate chat window or mode to switch into. Requests go to the agent, which can read your project; anything that writes a file or runs a command asks first. Use the built-in agent with any OpenAI-compatible API, or one you already have: Codex, Claude Code, OpenCode, pi, or any command. One static binary for Linux, macOS, Windows and FreeBSD.</p>
-    </div>
-
-    <h2>EXAMPLE</h2>
-    <div class="sec">
-      <video class="demo-video" src="/clam/demo-rename.mp4" controls muted playsinline preload="metadata" width="1112" height="792" aria-label="Terminal recording: normal commands run as usual, the agent explains find without running it, then renames dated notes files after showing a plan, taking a correction and asking for approval"></video>
-      <p class="dim">A real, unedited take, with only the waits for the model shortened. A question about <code>find</code> gets an explanation and nothing runs. Then the agent is asked to rename every <code>Meeting Notes &lt;date&gt;.txt</code> file in a nested folder. It shows a plan first and skips a name that's already taken. The plan also includes a Markdown file, so the user corrects it in plain English. Then the agent asks to run the rename for exactly the right files. <a href="https://github.com/dh1011/clam/blob/main/demo/RUNBOOK.md">Run it yourself</a>.</p>
     </div>
 
     <h2>INSTALL</h2>
@@ -239,7 +243,8 @@ $ echo 'eval "$(clam init bash)"' &gt;&gt; ~/.bashrc</pre>
         l.replaceChildren(ps, typed, caret);
         l.classList.remove('h');
         await sleep(450);
-        for (const ch of text) { if (id !== run) return; typed.textContent += ch; await sleep(35 + Math.random() * 55); }
+        const k = +(l.dataset.speed || 1);
+        for (const ch of text) { if (id !== run) return; typed.textContent += ch; await sleep((35 + Math.random() * 55) / k); }
         await sleep(350);
         l.innerHTML = html;
         await sleep(250);

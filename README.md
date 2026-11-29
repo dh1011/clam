@@ -17,7 +17,9 @@
   <a href="https://github.com/dh1011/clam/releases/latest">Releases</a>
 </p>
 
-![clam answering questions and editing a project from a Bash prompt](docs/demo.gif)
+![clam in Bash: ls runs normally, the agent explains find without running it, then renames dated notes files after showing a plan, taking a correction and asking for approval](docs/demo-rename.gif)
+
+<p align="center"><sub>A real, unedited take; only the waits for the model are shortened. <a href="demo/RUNBOOK.md">Run it yourself</a>.</sub></p>
 
 - **No mode to switch into.** Type a request at your Bash, zsh or PowerShell prompt and the answer appears in your terminal. There's no separate chat window.
 - **Your shell stays yours.** Commands never reach the agent. clam decides locally whether a line is a request, without a network call, so the prompt never waits.
@@ -99,12 +101,6 @@ The agent can read, list, and search files in the directory where the request wa
 
 clam uses OpenAI's `gpt-6-luna` model. Set `CLAM_MODEL` to use another, and `OPENAI_BASE_URL` to use any server with an OpenAI-compatible Responses API.
 
-## Example: hand off a real task
-
-![clam explaining find, then renaming dated notes files after showing a plan and asking for approval](docs/demo-rename.gif)
-
-Normal commands run as usual, and a question about `find` gets an explanation without anything being run. Then a request to rename every `Meeting Notes <date>.txt` file in a nested folder: the agent looks around with read-only commands it asks to run, and shows a plan that skips a name that's already taken. The plan also includes a Markdown file that shouldn't be renamed, so the user corrects it in plain English. The agent then asks to run the rename for exactly the right files. A check script confirms the result. This is a real, unedited take; only the waits for the model are shortened. To run it yourself, see [demo/RUNBOOK.md](demo/RUNBOOK.md).
-
 ## Other agents
 
 clam can hand requests to another coding agent instead of its own: Codex, Claude Code, OpenCode or [pi](https://github.com/earendil-works/pi). Set `CLAM_AGENT` to `codex`, `claude`, `opencode` or `pi` in your shell's startup file, or run `clam agent codex` to switch the current terminal. `clam agent` lists the agents, shows which are installed, and marks the one in use; `clam agent builtin` switches back.
@@ -117,4 +113,4 @@ For any other agent, set `CLAM_AGENT_CMD` to a command. clam runs it with `sh -c
 export CLAM_AGENT_CMD='my-agent --quiet'
 ```
 
-The demo at the top is recorded with [VHS](https://github.com/charmbracelet/vhs): run `vhs docs/demo.tape` from the repository root. The rename example is recorded with `demo/record.sh` and rendered with `demo/render-video.py`. Both call the real agent, so they need `OPENAI_API_KEY` and each take differs slightly.
+The demo at the top is recorded with `demo/record.sh` and rendered with `demo/render-video.py`; [demo/RUNBOOK.md](demo/RUNBOOK.md) has the steps. It calls the real agent, so it needs `OPENAI_API_KEY` and each take differs slightly.
