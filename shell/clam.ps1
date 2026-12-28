@@ -33,6 +33,9 @@ function _ClamRun([string[]]$Arguments, [switch]$Quiet) {
     $info.FileName = $global:_ClamBin
     $info.Arguments = ($Arguments | ForEach-Object { _ClamQuote $_ }) -join ' '
     $info.UseShellExecute = $false
+    # Set-Location does not move the process's own directory, which is
+    # what a child started this way would otherwise get.
+    $info.WorkingDirectory = (Get-Location -PSProvider FileSystem).ProviderPath
     $info.RedirectStandardOutput = [bool]$Quiet
     $process = [System.Diagnostics.Process]::Start($info)
     if ($Quiet) { $null = $process.StandardOutput.ReadToEnd() }
